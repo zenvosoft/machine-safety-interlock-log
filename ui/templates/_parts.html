@@ -1,0 +1,18 @@
+{{define "severity"}}{{if eq .Severity "critical"}}{{badge "bad" "Critical"}}{{else if eq .Severity "major"}}{{badge "warn" "Major"}}{{else}}{{badge "muted" "Minor"}}{{end}}{{end}}
+
+{{define "fstatus"}}{{if eq .Status "open"}}{{badge "bad" .StatusText}}{{else if eq .Status "assigned"}}{{badge "warn" .StatusText}}{{else if eq .Status "done"}}{{badge "info" "Done, not confirmed"}}{{else}}{{badge "muted" .StatusText}}{{end}}{{end}}
+
+{{define "sstate"}}{{if .NoStop}}{{badge "bad" "Did not stop"}} {{else if .Slow}}{{badge "bad" "Too slow"}} {{end}}{{if eq .StateText "Cause missing"}}{{badge "warn" .StateText}}{{else if eq .StateText "Waits for review"}}{{badge "info" .StateText}}{{else}}{{badge "good" .StateText}}{{end}}{{end}}
+
+{{define "dstate"}}<span class="lamp {{.State}}"></span>{{.StateText}}{{end}}
+
+{{define "pstatus"}}{{if eq .Status "active"}}{{badge "bad" .StatusText}}{{else if eq .Status "asked"}}{{badge "warn" .StatusText}}{{else}}{{badge "muted" .StatusText}}{{end}}{{end}}
+
+{{define "openings"}}<div class="table-wrap"><table><thead><tr><th>Opened</th><th>Machine</th><th>Device</th><th>Length</th><th>Circumstance</th></tr></thead><tbody>
+{{range .}}<tr><td>{{datetime .Opening.OpenedAt}}</td><td><a href="/machines/{{.Machine.ID}}">{{.Machine.Code}}</a></td><td><a href="/devices/{{.Device.ID}}">{{.Device.Label}}</a></td><td>{{if .Opening.ClosedAt.IsZero}}{{badge "warn" "not closed yet"}}{{else}}{{dur .Opening.Length}}{{end}}</td><td>{{if eq .Opening.How "stop"}}<a href="/stops/{{.Opening.StopID}}">{{.Opening.HowText}}</a>{{else}}{{.Opening.HowText}}{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No openings.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "findingtable"}}<div class="table-wrap"><table><thead><tr><th>Finding</th><th>Severity</th><th>State</th><th>Detail</th><th>Last</th></tr></thead><tbody>
+{{range .}}<tr class="{{.Severity}}"><td><a href="/findings/{{.ID}}">{{.KindText}}</a></td><td>{{template "severity" .}}</td><td>{{template "fstatus" .}}</td><td>{{.Detail}}{{if gt .Count 1}} {{badge "info" (printf "%d times" .Count)}}{{end}}</td><td>{{datetime .LastAt}}</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "history"}}<h2>History</h2><div class="table-wrap"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead><tbody>{{range .}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></div>{{end}}

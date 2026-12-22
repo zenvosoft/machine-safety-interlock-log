@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Openings</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}{{choose .D.F "machine" "Machine" .D.Machines}}{{choose .D.F "key" "Circumstance" .D.Keys}}<button type="submit">Show</button></form>{{formerror .D.F}}
+{{template "openings" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

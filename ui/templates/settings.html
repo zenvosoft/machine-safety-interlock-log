@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>Limits</h1></div>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D}}{{input .D "no_stop" "Seconds without standstill that count as a dangerous failure" "number" "required" "min=1" "max=600"}}{{input .D "silent" "Minutes without a message until a machine counts as silent" "number" "required" "min=1"}}{{input .D "bypass" "Longest permitted bypass in hours" "number" "required" "min=1" "max=720"}}
+<p class="hint">The first number is for the case that no standstill is reported at all. The permitted stopping time in milliseconds belongs to each device.</p><button type="submit">Save</button></form>
+{{end}}

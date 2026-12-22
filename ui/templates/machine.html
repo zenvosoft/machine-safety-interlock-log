@@ -1,0 +1,14 @@
+{{define "content"}}
+{{$m := .D.Machine}}
+<div class="page-head"><h1>{{$m.Label}}{{if not $m.Active}} {{badge "muted" "Not in use"}}{{end}}</h1><div class="actions">
+{{if can $ "operator"}}{{if not $m.Connected}}<a class="button" href="/machines/{{$m.ID}}/stop">Write down a stop</a>{{end}}<a class="button ghost" href="/findings/new?machine_id={{$m.ID}}">Report a finding</a>{{end}}
+{{if can $ "supervisor"}}<a class="button ghost" href="/machines/{{$m.ID}}/device">Add device</a><a class="button ghost" href="/machines/{{$m.ID}}/edit">Edit</a>{{end}}</div></div>
+<div id="state" data-refresh="5"><p>{{$m.StateText}}{{if $m.Known}} since {{datetime $m.Since}}{{end}}{{if $m.Area}}, {{$m.Area}}{{end}}. {{if .D.Silent}}{{badge "warn" "no signals"}} Last message {{ago $m.ContactAt}}.{{end}}</p>
+<div class="table-wrap"><table><thead><tr><th>Device</th><th>Kind</th><th>State</th><th>Since</th><th class="num">Openings in 30 days</th><th>Next test</th><th></th></tr></thead><tbody>
+{{range .D.List}}<tr><td><a href="/devices/{{.Device.ID}}">{{.Device.Label}}</a></td><td>{{.Device.KindText}}</td><td>{{template "dstate" .Device}}</td><td>{{datetime .Device.Since}}</td><td class="num">{{.Openings}}</td><td>{{if .Device.NeedsTest}}{{badge "bad" "test needed now"}}{{else if .Overdue}}{{badge "warn" "overdue"}} {{date .Device.TestDue}}{{else}}{{date .Device.TestDue}}{{end}}</td><td>{{if .Permit.ID}}{{badge "bad" "bypassed"}} until {{datetime .Permit.Until}}{{end}}{{if not .Device.Active}}{{badge "muted" "not in use"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No protective devices yet.</td></tr>{{end}}</tbody></table></div></div>
+{{if .D.Open}}<h2>Findings</h2>{{template "findingtable" .D.Open}}{{end}}
+<h2>Latest safety stops</h2><div class="table-wrap"><table><thead><tr><th>Time</th><th>Device</th><th>Stopping time</th><th>Cause</th><th>State</th></tr></thead><tbody>{{range .D.Stops}}<tr><td><a href="/stops/{{.Stop.ID}}">{{datetime .Stop.At}}</a></td><td>{{.Device.Label}}</td><td>{{.Stop.Millis}}</td><td>{{.Cause.Name}}</td><td>{{template "sstate" .Stop}}</td></tr>{{else}}<tr><td colspan="5" class="empty">No safety stops.</td></tr>{{end}}</tbody></table></div>
+<h2>Latest openings</h2>{{template "openings" .D.Openings}}
+{{template "history" .D.History}}
+{{end}}

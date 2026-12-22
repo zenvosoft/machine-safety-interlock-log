@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="{{if .D.ID}}/devices/{{.D.ID}}{{else}}/machines/{{.D.Machine.ID}}{{end}}">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "code" "Code, as sent in the signals" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name or place" "text" "maxlength=80"}}{{choose .D.F "kind" "Kind" .D.Kinds "required"}}
+{{input .D.F "stop_millis" "Permitted time to standstill in ms" "number" "min=0"}}{{input .D.F "test_days" "Days between function tests" "number" "min=0"}}{{input .D.F "expect_hours" "Running hours without a change that raise suspicion" "number" "min=0"}}</div>
+<p class="hint">Leave a number empty or 0 to switch the check off. Take the stopping time from the calculation of the safety distance, and the test interval from the manual of the device and the standard that you apply. For a guard that is opened every shift, 24 to 40 running hours without a change are worth a look.</p>
+{{checkbox .D.F "setup_allowed" "The machine may move in setup mode while this device is open (for example with an enabling switch at low speed)"}}{{if .D.ID}}{{checkbox .D.F "active" "In use"}}{{end}}
+<button type="submit">Save</button></form>
+{{end}}

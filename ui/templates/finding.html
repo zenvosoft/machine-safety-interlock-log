@@ -1,0 +1,14 @@
+{{define "content"}}
+{{$f := .D.Finding}}
+<div class="page-head"><h1>{{$f.KindText}} {{template "severity" $f}} {{template "fstatus" $f}}</h1><a href="/findings">All findings</a></div>
+<section class="card"><p>{{$f.Detail}}</p><dl class="facts"><dt>Machine</dt><dd><a href="/machines/{{.D.Machine.ID}}">{{.D.Machine.Label}}</a></dd>{{if .D.Device.ID}}<dt>Device</dt><dd><a href="/devices/{{.D.Device.ID}}">{{.D.Device.Label}}</a></dd>{{end}}{{if $f.StopID}}<dt>Safety stop</dt><dd><a href="/stops/{{$f.StopID}}">Stop {{$f.StopID}}</a></dd>{{end}}
+<dt>First seen</dt><dd>{{datetime $f.FirstAt}}{{if $f.ReportedBy}} by {{$f.ReportedBy}}{{end}}</dd><dt>Last seen</dt><dd>{{datetime $f.LastAt}}, {{$f.Count}} times</dd>
+{{if $f.Owner}}<dt>Action</dt><dd>{{$f.Action}}</dd><dt>Who, until</dt><dd>{{$f.Owner}}, {{date $f.Due}}{{if .D.Late}} {{badge "bad" "late"}}{{end}}</dd>{{end}}{{if $f.DoneBy}}<dt>Done</dt><dd>{{$f.DoneNote}} ({{$f.DoneBy}}, {{datetime $f.DoneAt}})</dd>{{end}}{{if $f.ClosedBy}}<dt>{{$f.StatusText}}</dt><dd>{{$f.CloseNote}} ({{$f.ClosedBy}}, {{datetime $f.ClosedAt}})</dd>{{end}}</dl></section>
+{{if not $f.Ended}}<div class="grid two">
+{{if eq $f.Status "done"}}<section class="card"><h2>Confirm</h2>{{if .D.NeedsTest}}<p class="notice">This finding is critical. A passed function test of the device after the action is needed.{{if can $ "operator"}} <a href="/devices/{{.D.Device.ID}}/test">Record the test</a>{{end}}</p>{{end}}
+{{if can $ "supervisor"}}{{if .D.Mine}}<p>You finished the action, so another person must confirm it.</p>{{else}}<form method="post" action="/findings/{{$f.ID}}/close">{{csrf $}}<div class="field"><label for="c-n">How you checked it</label><input id="c-n" name="note" maxlength="1000"></div><button type="submit">Close finding</button></form>{{end}}{{end}}</section>{{end}}
+{{if and (eq $f.Status "assigned") (can $ "operator")}}<form method="post" action="/findings/{{$f.ID}}/done" class="card"><h2>Action finished</h2>{{csrf $}}<div class="field"><label for="d-n">What was done</label><input id="d-n" name="note" required maxlength="1000"></div><button type="submit">Save</button></form>{{end}}
+{{if can $ "supervisor"}}<form method="post" action="/findings/{{$f.ID}}/assign" class="card"><h2>{{if $f.Owner}}Assign again{{else}}Assign an action{{end}}</h2>{{csrf $}}{{input .D.F "owner" "Who" "text" "required" "maxlength=80"}}{{input .D.F "action" "What" "text" "required" "maxlength=1000"}}{{input .D.F "due" "Until" "date" "required"}}<button type="submit">Assign</button></form>
+{{if ne $f.Severity "critical"}}<form method="post" action="/findings/{{$f.ID}}/dismiss" class="card"><h2>No action needed</h2>{{csrf $}}<div class="field"><label for="n-n">Reason</label><input id="n-n" name="note" required maxlength="1000"></div><button class="ghost" type="submit">Dismiss</button></form>{{end}}{{end}}</div>{{end}}
+{{template "history" .D.History}}
+{{end}}

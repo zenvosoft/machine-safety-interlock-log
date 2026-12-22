@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/findings">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<div class="form-grid">{{choose .D.F "machine_id" "Machine" .D.Machines "required"}}{{choose .D.F "device_id" "Device" .D.Devices}}{{choose .D.F "kind" "What did you find?" .D.Kinds "required"}}{{choose .D.F "severity" "Severity" .D.Severities "required"}}</div>
+{{textarea .D.F "detail" "Description, e.g. spare actuator pushed into the switch of the left door" "required" "maxlength=1000"}}
+<p class="hint">If people can get hurt now, stop the machine first and tell your supervisor. This page does not alert anybody by itself.</p><button type="submit">Report</button></form>
+{{end}}

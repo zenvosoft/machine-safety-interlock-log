@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>Causes</h1><div class="actions"><a class="button" href="/causes/new">Add cause</a></div></div>
+{{if not .D}}<form method="post" action="/causes/usual" class="card">{{csrf $}}<p>There are no causes yet. Start with a list of usual ones and change it, or add your own.</p><button type="submit">Add usual causes</button></form>{{end}}
+<div class="table-wrap"><table><thead><tr><th>Cause</th><th>Group</th><th></th></tr></thead><tbody>{{range .D}}<tr><td><a href="/causes/{{.ID}}/edit">{{.Name}}</a></td><td>{{.GroupText}}</td><td>{{if not .Active}}{{badge "muted" "Not in use"}}{{end}}</td></tr>{{else}}<tr><td colspan="3" class="empty">No causes.</td></tr>{{end}}</tbody></table></div>
+{{end}}

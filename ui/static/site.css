@@ -1,0 +1,33 @@
+/* Styles specific to the interlock log. */
+.disclaimer{border:2px solid var(--accent);border-radius:8px;background:#fff;padding:1rem 1.25rem;max-width:760px;margin:0 auto 4rem}
+.filters .field{margin:0}
+.machines{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));margin-bottom:1rem}
+.machine{display:block;background:#fff;border:1px solid var(--line);border-left:12px solid #94a3b8;border-radius:10px;padding:1rem;text-decoration:none;color:var(--text)}
+.machine strong{font-size:1.2rem}
+.machine p{margin:.35rem 0 0}
+.machine.good{border-left-color:#15803d}
+.machine.warn{border-left-color:#d97706}
+.machine.bad{border-left-color:var(--bad);background:var(--bad-bg)}
+.lamp{display:inline-block;width:.85rem;height:.85rem;border-radius:50%;background:#94a3b8;margin-right:.4rem;vertical-align:-.05rem}
+.lamp.closed{background:#15803d}
+.lamp.open{background:#d97706}
+.lamp.fault{background:var(--bad)}
+tr.critical td:first-child{border-left:8px solid var(--bad)}
+tr.major td:first-child{border-left:8px solid #d97706}
+tr.minor td:first-child{border-left:8px solid #94a3b8}
+.notice{border-left:8px solid #d97706;background:var(--warn-bg);padding:.8rem 1rem;border-radius:6px;margin:0 0 1rem}
+.notice.bad{border-left-color:var(--bad);background:var(--bad-bg)}
+.notice p{margin:.2rem 0}
+.points .check{font-size:1.05rem;padding:.35rem 0;margin:0}
+.points .check input{width:1.4rem;height:1.4rem;flex:none}
+.code{white-space:nowrap}
+.machine.bad .badge{background:#fff}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 1rem;padding:1rem}
+legend,summary{font-weight:600;padding:0 .4rem}
+summary{cursor:pointer}
+.timeline{list-style:none;padding:0;margin:0}
+.timeline li{border-left:4px solid var(--accent);padding:.2rem 0 .7rem 1rem}
+.timeline strong{font-variant-numeric:tabular-nums}
+.hours .bar{grid-template-columns:4rem 1fr max-content;gap:.5rem}
+.hours .bars{gap:.15rem}
+.hours .bar-track{height:12px}

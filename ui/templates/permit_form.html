@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/devices/{{.D.V.Device.ID}}">Back</a></div>
+<p class="notice">A permit here is a record. Whether a protective device may be bypassed at all, and by whom, follows from the law, the manual of the machine and your own rules.</p>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}{{textarea .D.F "reason" "Why is it needed?" "required" "maxlength=1000"}}{{textarea .D.F "measures" "What protects people meanwhile? E.g. barrier, low speed, second person at the emergency stop" "required" "maxlength=1000"}}{{input .D.F "hours" (printf "Hours, at most %d" .D.Hours) "number" "required" "min=1"}}<button type="submit">Ask for a permit</button></form>
+{{end}}

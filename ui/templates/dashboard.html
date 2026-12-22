@@ -1,0 +1,20 @@
+{{define "content"}}
+<div class="page-head"><h1>Overview</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/findings/new">Report a finding</a>{{end}}</div></div>
+<div id="live" data-refresh="10">
+<div class="stats">
+<div class="stat{{if .D.Critical}} bad{{else}} good{{end}}"><strong>{{.D.Critical}}</strong><span><a href="/findings">Critical findings</a> of {{.D.Findings}} not ended</span></div>
+<div class="stat{{if .D.Late}} bad{{end}}"><strong>{{.D.Late}}</strong><span>Actions after their due date</span></div>
+<div class="stat{{if .D.Unknown}} warn{{end}}"><strong>{{.D.Unknown}}</strong><span><a href="/stops?key=open">Stops without a cause</a></span></div>
+<div class="stat{{if .D.Reviews}} warn{{end}}"><strong>{{.D.Reviews}}</strong><span><a href="/stops?key=review">Stops to review</a></span></div>
+<div class="stat{{if .D.Bypassed}} bad{{end}}"><strong>{{.D.Bypassed}}</strong><span><a href="/permits">Devices bypassed now</a></span></div>
+<div class="stat{{if .D.Tests}} warn{{end}}"><strong>{{.D.Tests}}</strong><span><a href="/tests">Function tests overdue</a></span></div>
+<div class="stat"><strong>{{.D.StopsDay}} / {{.D.OpenDay}}</strong><span>Safety stops / openings today</span></div></div>
+<div class="machines">{{range .D.Machines}}<a class="machine {{.Class}}" href="/machines/{{.Machine.ID}}"><strong>{{.Machine.Code}}</strong> {{.Machine.Name}}
+<p>{{.Machine.StateText}}{{if .Machine.Known}} <span class="hint">since {{datetime .Machine.Since}}</span>{{end}}</p>
+{{range .OpenNow}}<p>{{template "dstate" .}}: {{.Label}}</p>{{end}}
+<p>{{if .Critical}}{{badge "bad" (printf "%d critical" .Critical)}} {{end}}{{if .Bypassed}}{{badge "bad" "bypassed"}} {{end}}{{if .Tests}}{{badge "warn" (printf "tests overdue: %d" .Tests)}} {{end}}{{if .Silent}}{{badge "warn" "no signals"}}{{end}}</p></a>
+{{else}}<p class="card">No machines yet. Add <a href="/machines">machines</a> with their protective devices, then send signals through the API, import a log file or write stops down by hand.</p>{{end}}</div>
+{{if .D.Attention}}<h2>Findings</h2><div class="table-wrap"><table><thead><tr><th>Finding</th><th>Severity</th><th>State</th><th>Machine</th><th>Detail</th></tr></thead><tbody>{{range .D.Attention}}<tr class="{{.Finding.Severity}}"><td><a href="/findings/{{.Finding.ID}}">{{.Finding.KindText}}</a></td><td>{{template "severity" .Finding}}</td><td>{{template "fstatus" .Finding}}</td><td class="code">{{.Machine.Code}}</td><td>{{.Finding.Detail}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{if .D.Causeless}}<h2>Stops without a cause</h2><div class="table-wrap"><table><thead><tr><th>Time</th><th>Machine</th><th>Device</th><th>Stopping time</th><th></th></tr></thead><tbody>{{range .D.Causeless}}<tr><td>{{datetime .Stop.At}}</td><td class="code">{{.Machine.Code}}</td><td>{{.Device.Label}}</td><td>{{.Stop.Millis}}</td><td><a href="/stops/{{.Stop.ID}}">Enter the cause</a></td></tr>{{end}}</tbody></table></div>{{end}}
+</div>
+{{end}}

@@ -1,0 +1,8 @@
+{{define "content"}}
+{{$d := .D.V.Device}}
+<div class="page-head"><h1>{{.D.V.Machine.Code}} {{$d.Label}}: function test</h1><a href="/devices/{{$d.ID}}">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<p>Tick a point only if you have seen it yourself. Follow the instructions of the machine maker for the test.</p>
+<fieldset class="points"><legend>Checked</legend>{{checkbox .D.F "stops" "The dangerous movement stops when the device opens"}}{{checkbox .D.F "no_restart" "The machine cannot start while it is open, and closing it alone does not start the machine"}}{{checkbox .D.F "undamaged" "Switch, actuator, cable and screws are sound and tight"}}{{checkbox .D.F "not_defeated" "Nothing defeats the device: no spare actuator, magnet, wire or tape"}}</fieldset>
+<div class="form-grid">{{input .D.F "at" "Time" "datetime-local" "required"}}{{input .D.F "measured" (printf "Measured stopping time in ms (permitted %d)" $d.StopMillis) "number" "min=0"}}</div>{{textarea .D.F "note" "Note, needed when a point is not fulfilled" "maxlength=1000"}}
+<p class="hint">If one point is missing, the test counts as failed and a critical finding is made.</p><button class="big" type="submit">Save test</button></form>
+{{end}}

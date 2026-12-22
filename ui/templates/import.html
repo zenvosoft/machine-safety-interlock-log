@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Import signals</h1></div>
+{{with .D.Out}}<section class="card"><h2>Result</h2><dl class="facts"><dt>Accepted</dt><dd>{{.Accepted}}</dd><dt>State known already</dt><dd>{{.Repeated}}</dd><dt>Older than the last signal of the machine</dt><dd>{{.Late}}</dd><dt>In the future</dt><dd>{{.Future}}</dd><dt>Findings</dt><dd>{{.Findings}}</dd></dl>{{if .Unknown}}<p class="notice">Not known here, so not used: {{join .Unknown "; "}}</p>{{end}}</section>{{end}}
+<form method="post" enctype="multipart/form-data" class="card">{{csrf $}}{{formerror .D.F}}<div class="field"><label for="i-f">Log file of the safety controller (CSV)</label><input id="i-f" type="file" name="file" accept=".csv,.txt"></div>{{textarea .D.F "text" "Or paste the lines"}}
+<p>Columns: time, machine, device, state, mode. Example:</p><pre>2026-05-31 14:05:12.340;PRESS-1;;running;auto
+2026-05-31 14:07:01.120;PRESS-1;DOOR-L;open
+2026-05-31 14:07:01.410;PRESS-1;;stopped</pre>
+<p class="hint">States of a device: open, closed, fault. States of a machine, with an empty device: running, stopped. Times without a zone are local times of the server. Import older files first: signals older than the last one of the machine are left out.</p><button type="submit">Import</button></form>
+{{end}}

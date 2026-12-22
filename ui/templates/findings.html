@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Findings</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a>{{if can $ "operator"}}<a class="button" href="/findings/new">Report a finding</a>{{end}}</div></div>
+<form method="get" class="filters">{{input .D.F "q" "Text or person" "search"}}{{choose .D.F "machine" "Machine" .D.Machines}}{{choose .D.F "key" "State, empty = not ended" .D.Keys}}<button type="submit">Show</button></form>
+<div class="table-wrap"><table><thead><tr><th>Finding</th><th>Severity</th><th>State</th><th>Machine</th><th>Detail</th><th>Who, until</th></tr></thead><tbody>
+{{range .D.Rows}}<tr class="{{.Finding.Severity}}"><td><a href="/findings/{{.Finding.ID}}">{{.Finding.KindText}}</a></td><td>{{template "severity" .Finding}}</td><td>{{template "fstatus" .Finding}}</td><td class="code">{{.Machine.Code}}</td><td>{{.Finding.Detail}}{{if gt .Finding.Count 1}} {{badge "info" (printf "%d times" .Finding.Count)}}{{end}}</td><td>{{if .Finding.Owner}}{{.Finding.Owner}}, {{date .Finding.Due}}{{if .Finding.Late $.D.Now}} {{badge "bad" "late"}}{{end}}{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No findings.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

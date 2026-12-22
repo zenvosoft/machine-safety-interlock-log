@@ -1,0 +1,14 @@
+{{define "content"}}
+{{$x := .D.Stop}}
+<div class="page-head"><h1>Safety stop {{$x.ID}} {{template "sstate" $x}}</h1><a href="/machines/{{.D.Machine.ID}}">{{.D.Machine.Label}}</a></div>
+{{if $x.NoStop}}<p class="notice bad"><strong>The machine did not stop in time.</strong> Take it out of operation until the reason is known.</p>{{else if $x.Slow}}<p class="notice bad"><strong>The machine stopped too slowly.</strong> The safety distance may be too short for this stopping time.</p>{{end}}
+<div class="grid two"><section class="card"><h2>What happened</h2><ol class="timeline"><li><strong>{{$x.At.Local.Format "2 Jan 2006 15:04:05.000"}}</strong><br><a href="/devices/{{.D.Device.ID}}">{{.D.Device.Label}}</a> asked for a stop{{if $x.Manual}}, written down by hand{{end}}</li>
+{{if not $x.StoppedAt.IsZero}}<li><strong>{{$x.StoppedAt.Local.Format "15:04:05.000"}}</strong><br>Standstill after {{$x.Millis}}{{if .D.Device.StopMillis}}, permitted {{.D.Device.StopMillis}} ms{{end}}</li>{{end}}
+{{if not $x.RestartAt.IsZero}}<li><strong>{{clock $x.RestartAt}}</strong><br>Restart after {{dur $x.Lost}}</li>{{end}}</ol>
+{{if gt (len .D.Openings) 1}}<p>Opened during this stop:{{range .D.Openings}} {{.Device.Code}}{{end}}</p>{{end}}</section>
+<section class="card"><h2>Cause</h2>{{if $x.ExplainedBy}}<dl class="facts"><dt>Cause</dt><dd>{{.D.Cause.Name}}</dd><dt>Comment</dt><dd>{{$x.Comment}}</dd><dt>Danger</dt><dd>{{if eq $x.Harm "none"}}nobody was in danger{{else if eq $x.Harm "nearmiss"}}{{badge "bad" "near miss"}}{{else}}{{badge "bad" "injury"}}{{end}}</dd><dt>By</dt><dd>{{$x.ExplainedBy}}, {{datetime $x.ExplainedAt}}</dd>{{if $x.ReviewedBy}}<dt>Review</dt><dd>{{$x.Review}} ({{$x.ReviewedBy}}, {{datetime $x.ReviewedAt}})</dd>{{end}}</dl>{{end}}
+{{if and (can $ "operator") (not $x.ReviewedBy)}}{{if $x.ExplainedBy}}<details><summary>Correct</summary>{{end}}<form method="post" action="/stops/{{$x.ID}}/explain">{{csrf $}}{{choose .D.F "cause_id" "Why was it opened?" .D.Causes "required"}}{{textarea .D.F "comment" "Comment, needed for danger and device faults" "maxlength=1000"}}{{choose .D.F "harm" "Was somebody in danger?" .D.Harms "required"}}<button type="submit">Save</button></form>{{if $x.ExplainedBy}}</details>{{end}}{{end}}</section></div>
+{{if and (can $ "supervisor") $x.ExplainedBy $x.NeedsReview (not $x.ReviewedBy)}}<section class="card"><h2>Review</h2>{{if .D.Mine}}<p>You explained this stop, so another person must review it.</p>{{else}}<form method="post" action="/stops/{{$x.ID}}/review">{{csrf $}}<div class="field"><label for="r-n">Result of the review</label><input id="r-n" name="note" required maxlength="1000"></div><button type="submit">Save review</button></form>{{end}}</section>{{end}}
+{{if .D.Findings}}<h2>Findings</h2>{{template "findingtable" .D.Findings}}{{end}}
+{{template "history" .D.History}}
+{{end}}

@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Safety stops</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}{{choose .D.F "machine" "Machine" .D.Machines}}{{choose .D.F "key" "Show" .D.Keys}}<button type="submit">Show</button></form>{{formerror .D.F}}
+<p class="hint">A safety stop is an opening that asked a running machine to stop. Openings at standstill are under Openings.</p>
+<div class="table-wrap"><table><thead><tr><th>Time</th><th>Machine</th><th>Device</th><th>Stopping time</th><th>Until restart</th><th>Cause</th><th>State</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/stops/{{.Stop.ID}}">{{datetime .Stop.At}}</a></td><td>{{.Machine.Code}}</td><td>{{.Device.Label}}</td><td>{{.Stop.Millis}}</td><td>{{if .Stop.RestartAt.IsZero}}–{{else}}{{dur .Stop.Lost}}{{end}}</td><td>{{.Cause.Name}}</td><td>{{template "sstate" .Stop}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No safety stops in this period.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

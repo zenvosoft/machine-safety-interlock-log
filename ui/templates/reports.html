@@ -1,0 +1,19 @@
+{{define "content"}}
+{{$r := .D.R}}
+<div class="page-head"><h1>Reports</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Devices as CSV</a><button type="button" class="ghost" data-print>Print</button></div></div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}<button type="submit">Show</button></form>{{formerror .D.F}}
+<div class="stats">
+<div class="stat"><strong>{{$r.Stops}}</strong><span>Safety stops, {{$r.Explained}} with a cause</span></div>
+<div class="stat"><strong>{{$r.Openings}}</strong><span>Openings</span></div>
+<div class="stat"><strong>{{if $r.Openings}}{{pct .D.Quiet}}{{else}}–{{end}}</strong><span>Openings at standstill</span></div>
+<div class="stat{{if $r.NoStop}} bad{{end}}"><strong>{{$r.NoStop}}</strong><span>Did not stop in time</span></div>
+<div class="stat{{if $r.Slow}} bad{{end}}"><strong>{{$r.Slow}}</strong><span>Stopped too slowly</span></div>
+<div class="stat{{if $r.Harm}} bad{{end}}"><strong>{{$r.Harm}}</strong><span>Near misses and injuries</span></div>
+<div class="stat"><strong>{{dur $r.Lost}}</strong><span>From stop to restart</span></div>
+<div class="stat"><strong>{{$r.Passed}} / {{$r.Failed}}</strong><span>Function tests passed / failed</span></div>
+<div class="stat"><strong>{{$r.Bypasses}}</strong><span>Bypasses permitted</span></div></div>
+<h2>Machines</h2><div class="table-wrap"><table><thead><tr><th>Machine</th><th class="num">Running time</th><th class="num">Safety stops</th><th class="num">For 100 running hours</th><th class="num">Stop to restart</th></tr></thead><tbody>{{range $r.Machines}}<tr><td><a href="/machines/{{.Machine.ID}}">{{.Machine.Label}}</a></td><td class="num">{{dur .Ran}}</td><td class="num">{{.Stops}}</td><td class="num">{{if .Ran}}{{num .Rate}}{{else}}–{{end}}</td><td class="num">{{dur .Lost}}</td></tr>{{else}}<tr><td colspan="5" class="empty">Nothing happened in this period.</td></tr>{{end}}</tbody></table></div>
+<h2>Devices</h2><div class="table-wrap"><table><thead><tr><th>Machine</th><th>Device</th><th class="num">Openings</th><th class="num">Safety stops</th><th class="num">Stop to restart</th><th class="num">Mean stopping time</th><th class="num">Longest</th><th class="num">Permitted</th></tr></thead><tbody>{{range $r.Devices}}<tr><td>{{.Machine.Code}}</td><td><a href="/devices/{{.Device.ID}}">{{.Device.Label}}</a></td><td class="num">{{.Openings}}</td><td class="num">{{.Stops}}</td><td class="num">{{dur .Lost}}</td><td class="num">{{if .Longest}}{{.Mean.Milliseconds}} ms{{end}}</td><td class="num">{{if .Longest}}{{.Longest.Milliseconds}} ms{{end}}</td><td class="num">{{if .Device.StopMillis}}{{.Device.StopMillis}} ms{{end}}</td></tr>{{else}}<tr><td colspan="8" class="empty">Nothing happened in this period.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">For 100 running hours = safety stops ÷ running time × 100. Openings at standstill = openings while the machine stood already ÷ all openings. Stop to restart is added up for stops with a known restart, and includes breaks and nights in which the machine would have stood anyway.</p>
+<div class="grid two"><section class="card"><h2>Causes</h2>{{bars .D.Causes}}</section><section class="card"><h2>Groups of causes</h2>{{bars .D.Groups}}</section><section class="card hours"><h2>Safety stops by hour of the day</h2>{{bars .D.Hours}}</section><section class="card"><h2>New findings</h2>{{bars .D.Findings}}</section></div>
+{{end}}

@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/machines/{{.D.V.Machine.ID}}">Back</a></div>
+{{if .D.V.Machine.Connected}}<p class="card">{{.D.V.Machine.Code}} sends its signals itself. Enter the cause at the <a href="/stops?key=open">recorded stop</a>.</p>{{else}}
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<div class="form-grid">{{choose .D.F "device_id" "Device" .D.Devices "required"}}{{input .D.F "at" "Time of the stop" "datetime-local" "required"}}{{input .D.F "restart_at" "Restart (optional)" "datetime-local"}}{{choose .D.F "cause_id" "Why?" .D.Causes "required"}}{{choose .D.F "harm" "Was somebody in danger?" .D.Harms "required"}}</div>
+{{textarea .D.F "comment" "Comment, needed for danger and device faults" "maxlength=1000"}}<button type="submit">Save</button></form>{{end}}
+{{end}}
